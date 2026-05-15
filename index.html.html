@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MM Margin Master Pro | Premium Digital Asset</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap');
+        
+        :root {
+            --accent: #10b981;
+            --loss: #ef4444;
+        }
+
+        body { 
+            font-family: 'Inter', sans-serif; 
+            transition: background-color 0.4s ease, color 0.4s ease; 
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body.dark { background: #0f172a; color: #f8fafc; }
+        body.light { background: #f1f5f9; color: #1e293b; }
+
+        .glass-ui {
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .dark .glass-ui { background: rgba(30, 41, 59, 0.7); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); }
+        .light .glass-ui { background: rgba(255, 255, 255, 0.8); border: 1px solid rgba(0,0,0,0.05); box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+
+        .neo-input {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 14px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        .dark .neo-input { background: #1e293b; border: 1px solid #334155; color: white; }
+        .light .neo-input { background: white; border: 1px solid #cbd5e1; color: #1e293b; }
+        .neo-input:focus { outline: none; border-color: var(--accent); ring: 2px; ring-color: var(--accent); }
+
+        .btn-premium {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-premium:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3); }
+
+        .profit-glow { text-shadow: 0 0 15px rgba(16, 185, 129, 0.4); }
+        
+        @media print { .no-print { display: none !important; } }
+    </style>
+</head>
+<body class="dark min-h-screen">
+
+    <!-- LOGIN / AUTH SCREEN -->
+    <div id="authScreen" class="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-slate-950">
+        <div class="glass-ui p-10 rounded-[2.5rem] w-full max-w-lg text-center animate__animated animate__fadeIn">
+            <div class="mb-6 inline-flex p-5 rounded-3xl bg-emerald-500/10 border border-emerald-500/20">
+                <i class="fas fa-key text-3xl text-emerald-500"></i>
+            </div>
+            <h1 class="text-3xl font-extrabold mb-1 tracking-tight">MM <span class="text-emerald-500">Margin Master Pro</span></h1>
+            <p class="text-slate-400 mb-10 text-sm">Premium Assets for E-commerce Industry</p>
+            
+            <div class="space-y-4">
+                <input type="text" id="licenseKey" placeholder="XXXX-XXXX-XXXX-XXXX" 
+                    class="neo-input text-center tracking-widest uppercase font-mono text-lg">
+                
+                <button onclick="validate()" class="w-full btn-premium py-5 rounded-2xl font-bold text-lg text-white">
+                    ACTIVATE TOOL
+                </button>
+
+                <div class="pt-6">
+                    <a href="https://wa.me/923069526602?text=I%20want%20to%20buy%20the%20License%20Key%20for%20MM%20Margin%20Master%20Pro" 
+                       class="text-emerald-400 font-bold hover:text-emerald-300 flex items-center justify-center gap-2">
+                        <i class="fab fa-whatsapp text-xl"></i> Get License Key on WhatsApp
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dashboard" class="hidden opacity-0 transition-opacity duration-1000">
+        <!-- TOP NAVIGATION -->
+        <nav class="p-6 border-b border-white/5 no-print">
+            <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
+                <div class="flex items-center gap-4">
+                    <div class="p-3 bg-emerald-500 rounded-2xl">
+                        <i class="fas fa-chart-line text-white text-xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-black tracking-tighter">MM <span class="text-emerald-500">MARGIN MASTER</span></h2>
+                </div>
+                
+                <div class="flex items-center gap-4 bg-slate-800/50 p-2 rounded-2xl">
+                    <div class="px-4 py-2 flex items-center gap-3">
+                        <span class="text-xs font-bold text-slate-400 uppercase">Currency:</span>
+                        <select id="currSelect" onchange="runCalc()" class="bg-transparent font-black text-emerald-500 focus:outline-none cursor-pointer text-lg">
+                            <option value="PKR">PKR (Rs)</option>
+                            <option value="USD">USD ($)</option>
+                            <option value="AED">AED (د.إ)</option>
+                        </select>
+                    </div>
+                    <button onclick="toggleMode()" class="w-12 h-12 rounded-xl glass-ui flex items-center justify-center text-xl hover:bg-white/5">
+                        <i id="modeIco" class="fas fa-moon"></i>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <main class="max-w-7xl mx-auto p-4 md:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- LEFT: INPUTS -->
+            <section class="lg:col-span-4 space-y-6 no-print">
+                <div class="glass-ui p-8 rounded-[2rem]">
+                    <h3 class="font-extrabold text-xl mb-8 flex items-center gap-2">
+                        <i class="fas fa-edit text-blue-500"></i> Tool Parameters
+                    </h3>
+                    
+                    <div class="space-y-6">
+                        <div>
+                            <label class="text-xs font-black text-slate-500 uppercase tracking-widest block mb-2">Total Orders Analysis</label>
+                            <input type="number" id="inpOrders" value="100" oninput="runCalc()" class="neo-input">
+                        </div>
+                        <div>
+                            <label class="text-xs font-black text-slate-500 uppercase tracking-widest block mb-2">Returned Orders (Count)</label>
+                            <input type="number" id="inpReturns" value="25" oninput="runCalc()" class="neo-input !border-red-500/40">
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="text-xs font-black text-slate-500 uppercase block mb-2">Buying Price</label>
+                                <input type="number" id="inpBuy" value="1200" oninput="runCalc()" class="neo-input">
+                            </div>
+                            <div>
+                                <label class="text-xs font-black text-slate-500 uppercase block mb-2">Selling Price</label>
+                                <input type="number" id="inpSell" value="3500" oninput="runCalc()" class="neo-input">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="text-xs font-black text-slate-500 uppercase block mb-2">Ad Spend / Order</label>
+                                <input type="number" id="inpAds" value="500" oninput="runCalc()" class="neo-input">
+                            </div>
+                            <div>
+                                <label class="text-xs font-black text-slate-500 uppercase block mb-2">Shipping Fee</label>
+                                <input type="number" id="inpShip" value="250" oninput="runCalc()" class="neo-input">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <button onclick="copyToClip()" class="glass-ui py-4 rounded-2xl font-bold hover:bg-emerald-500 hover:text-white transition-all">
+                        <i class="fas fa-copy mr-2"></i> Copy
+                    </button>
+                    <button onclick="window.print()" class="bg-blue-600 text-white py-4 rounded-2xl font-bold shadow-xl shadow-blue-500/20">
+                        <i class="fas fa-file-pdf mr-2"></i> Export PDF
+                    </button>
+                </div>
+            </section>
+
+            <!-- RIGHT: RESULTS -->
+            <section class="lg:col-span-8 space-y-6">
+                <!-- HERO PROFIT -->
+                <div class="glass-ui p-10 rounded-[2.5rem] relative overflow-hidden group">
+                    <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
+                        <div>
+                            <p class="text-sm font-black text-slate-400 uppercase tracking-[0.2em] mb-2">Final Net Profit</p>
+                            <h2 class="text-6xl font-black profit-glow" id="txtProfit">0</h2>
+                            <p class="mt-4 text-xs font-bold text-slate-500" id="txtStatus">Performance Analysis Running...</p>
+                        </div>
+                        <div class="w-56 h-56 relative">
+                            <canvas id="profitChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DETAILED SUMMARY BOX -->
+                <div class="glass-ui p-8 rounded-[2rem] border-l-8 border-emerald-500">
+                    <h3 class="text-lg font-black mb-6 uppercase tracking-widest">Financial Summary (Counting)</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div class="space-y-4">
+                            <div class="flex justify-between border-b border-white/5 pb-2">
+                                <span class="text-slate-400 font-semibold">Total Revenue</span>
+                                <span class="font-black" id="sumRev">0</span>
+                            </div>
+                            <div class="flex justify-between border-b border-white/5 pb-2">
+                                <span class="text-slate-400 font-semibold">Total Expenses</span>
+                                <span class="font-black" id="sumExp">0</span>
+                            </div>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="flex justify-between border-b border-white/5 pb-2">
+                                <span class="text-slate-400 font-semibold">Return Loss (Ads+Ship)</span>
+                                <span class="font-black text-red-500" id="sumLoss">0</span>
+                            </div>
+                            <div class="flex justify-between border-b border-white/5 pb-2">
+                                <span class="text-slate-400 font-semibold">Profit Status</span>
+                                <span class="font-black text-emerald-500" id="sumNet">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- SECONDARY STATS -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="glass-ui p-6 rounded-2xl text-center">
+                        <p class="text-[10px] font-black text-slate-500 uppercase mb-2">Delivered</p>
+                        <h4 class="text-2xl font-black text-emerald-400" id="statDel">0</h4>
+                    </div>
+                    <div class="glass-ui p-6 rounded-2xl text-center">
+                        <p class="text-[10px] font-black text-slate-500 uppercase mb-2">Returned</p>
+                        <h4 class="text-2xl font-black text-red-500" id="statRet">0</h4>
+                    </div>
+                    <div class="glass-ui p-6 rounded-2xl text-center">
+                        <p class="text-[10px] font-black text-slate-500 uppercase mb-2">Net Margin</p>
+                        <h4 class="text-2xl font-black text-blue-400" id="statMar">0%</h4>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // 50 PREMIUM KEYS DB
+        const _0xM = ["ELITE-MM-9901", "ELITE-MM-9902", "ELITE-MM-9903", "ELITE-MM-9904", "ELITE-MM-9905"];
+        for(let i=6; i<=50; i++) _0xM.push(`VIP-MASTER-${100+i}-PX`);
+
+        // AUTH SYSTEM
+        function validate() {
+            const k = document.getElementById('licenseKey').value.trim().toUpperCase();
+            const bound = localStorage.getItem('_mm_pro_lock');
+            
+            if(bound && bound !== k) { alert("LICENSE ERROR: This device is locked to another key."); return; }
+            
+            if(_0xM.includes(k)) {
+                localStorage.setItem('_mm_pro_lock', k);
+                grantAccess();
+            } else { alert("Invalid License. Contact WhatsApp support."); }
+        }
+
+        function grantAccess() {
+            document.getElementById('authScreen').classList.add('animate__animated', 'animate__fadeOutDown');
+            setTimeout(() => {
+                document.getElementById('authScreen').style.display = 'none';
+                document.getElementById('dashboard').classList.remove('hidden');
+                document.getElementById('dashboard').style.opacity = '1';
+                initChart();
+                runCalc();
+            }, 600);
+        }
+
+        // UI ACTIONS
+        function toggleMode() {
+            const b = document.body;
+            const i = document.getElementById('modeIco');
+            if(b.classList.contains('dark')) {
+                b.classList.replace('dark', 'light');
+                i.className = 'fas fa-sun';
+            } else {
+                b.classList.replace('light', 'dark');
+                i.className = 'fas fa-moon';
+            }
+        }
+
+        // ANALYTICS ENGINE
+        let chartObj;
+        function initChart() {
+            const ctx = document.getElementById('profitChart').getContext('2d');
+            chartObj = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Expenses', 'Profit'],
+                    datasets: [{
+                        data: [50, 50],
+                        backgroundColor: ['#334155', '#10b981'],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: { plugins: { legend: { display: false } }, cutout: '75%' }
+            });
+        }
+
+        function runCalc() {
+            const o = parseFloat(document.getElementById('inpOrders').value) || 0;
+            const r = parseFloat(document.getElementById('inpReturns').value) || 0;
+            const b = parseFloat(document.getElementById('inpBuy').value) || 0;
+            const s = parseFloat(document.getElementById('inpSell').value) || 0;
+            const a = parseFloat(document.getElementById('inpAds').value) || 0;
+            const f = parseFloat(document.getElementById('inpShip').value) || 0;
+            const c = document.getElementById('currSelect').value;
+
+            const syms = { PKR: 'Rs. ', USD: '$', AED: 'AED ' };
+            const sym = syms[c];
+
+            const delivered = o - r;
+            const revenue = delivered * s;
+            const prodCost = delivered * b;
+            const adBill = o * a;
+            const shipBill = o * f;
+            
+            const totalExp = prodCost + adBill + shipBill;
+            const netProfit = revenue - totalExp;
+            const returnLoss = r * (a + f);
+            const margin = revenue > 0 ? (netProfit / revenue) * 100 : 0;
+
+            // Update UI (Strict Counting Format)
+            document.getElementById('txtProfit').innerText = sym + Math.round(netProfit).toLocaleString();
+            document.getElementById('sumRev').innerText = sym + Math.round(revenue).toLocaleString();
+            document.getElementById('sumExp').innerText = sym + Math.round(totalExp).toLocaleString();
+            document.getElementById('sumLoss').innerText = sym + Math.round(returnLoss).toLocaleString();
+            document.getElementById('sumNet').innerText = sym + Math.round(netProfit).toLocaleString();
+            
+            document.getElementById('statDel').innerText = delivered;
+            document.getElementById('statRet').innerText = r;
+            document.getElementById('statMar').innerText = margin.toFixed(1) + "%";
+
+            // Visual Logic
+            const txt = document.getElementById('txtProfit');
+            const status = document.getElementById('txtStatus');
+            if(netProfit > 0) {
+                txt.className = "text-6xl font-black text-emerald-500 profit-glow";
+                status.innerText = margin > 30 ? "⚡ HIGHLY SCALABLE" : "✅ STABLE PROFIT";
+                status.style.color = "#10b981";
+            } else {
+                txt.className = "text-6xl font-black text-red-500";
+                status.innerText = "⚠️ HIGH RISK / LOSS";
+                status.style.color = "#ef4444";
+            }
+
+            if(chartObj) {
+                chartObj.data.datasets[0].data = [totalExp, netProfit > 0 ? netProfit : 0];
+                chartObj.update();
+            }
+        }
+
+        function copyToClip() {
+            const sum = `MM Margin Master Pro Summary:\nProfit: ${document.getElementById('txtProfit').innerText}\nRevenue: ${document.getElementById('sumRev').innerText}\nExpenses: ${document.getElementById('sumExp').innerText}`;
+            navigator.clipboard.writeText(sum);
+            alert("Summary Copied!");
+        }
+
+        // PROTECTION
+        document.addEventListener('contextmenu', e => e.preventDefault());
+        document.onkeydown = e => {
+            if(e.keyCode == 123 || (e.ctrlKey && e.shiftKey && (e.keyCode == 'I'.charCodeAt(0) || e.keyCode == 'J'.charCodeAt(0))) || (e.ctrlKey && e.keyCode == 'U'.charCodeAt(0))) return false;
+        };
+
+        window.onload = () => { if(localStorage.getItem('_mm_pro_lock')) grantAccess(); };
+    </script>
+</body>
+</html>
